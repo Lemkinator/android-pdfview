@@ -48,6 +48,7 @@ class PageSizeCalculator(
                 heightRatio = optimalMaxHeightPageSize!!.height / originalMaxHeightPageSize.height
                 optimalMaxWidthPageSize = fitHeight(originalMaxWidthPageSize, originalMaxWidthPageSize.height * heightRatio)
             }
+
             FitPolicy.BOTH -> {
                 val localOptimalMaxWidth =
                     fitBoth(originalMaxWidthPageSize, viewSize.width.toFloat(), viewSize.height.toFloat())
@@ -63,6 +64,7 @@ class PageSizeCalculator(
                 )
                 widthRatio = optimalMaxWidthPageSize!!.width / originalMaxWidthPageSize.width
             }
+
             else -> {
                 optimalMaxWidthPageSize = fitWidth(originalMaxWidthPageSize, viewSize.width.toFloat())
                 widthRatio = optimalMaxWidthPageSize!!.width / originalMaxWidthPageSize.width
@@ -76,7 +78,7 @@ class PageSizeCalculator(
         var h = pageSize.height.toFloat()
         val ratio = w / h
         w = maxWidth
-        h = floor((maxWidth / ratio)).toFloat()
+        h = floor((maxWidth / ratio))
         return SizeF(w, h)
     }
 

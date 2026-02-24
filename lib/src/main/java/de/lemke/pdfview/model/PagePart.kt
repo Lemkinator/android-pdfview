@@ -10,16 +10,16 @@ data class PagePart(
     val isThumbnail: Boolean,
     var cacheOrder: Int
 ) {
-    override fun equals(obj: Any?): Boolean {
-        if (obj !is PagePart) {
+    override fun equals(other: Any?): Boolean {
+        if (other !is PagePart) {
             return false
         }
 
-        return obj.page == page &&
-                obj.pageRelativeBounds.left == pageRelativeBounds.left
-                && obj.pageRelativeBounds.right == pageRelativeBounds.right
-                && obj.pageRelativeBounds.top == pageRelativeBounds.top
-                && obj.pageRelativeBounds.bottom == pageRelativeBounds.bottom
+        return other.page == page &&
+                other.pageRelativeBounds.left == pageRelativeBounds.left
+                && other.pageRelativeBounds.right == pageRelativeBounds.right
+                && other.pageRelativeBounds.top == pageRelativeBounds.top
+                && other.pageRelativeBounds.bottom == pageRelativeBounds.bottom
     }
 
     override fun hashCode(): Int {

@@ -1,0 +1,34 @@
+[versions]
+#lib version
+#noinspection UnusedVersionCatalogEntry
+pdfview = "1.0.1"
+
+activity-ktx = "1.12.4"
+androidannotations = "4.8.0"
+appcompat = "1.7.1"
+core-ktx = "1.17.0"
+gradle = "9.0.1"
+kotlin = "2.3.10"
+material = "1.13.0"
+pdfiumandroid = "1.9.5"
+recyclerview = "1.4.0"
+viewpager2 = "1.1.0"
+
+[libraries]
+activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
+androidannotations = { module = "org.androidannotations:androidannotations", version.ref = "androidannotations" }
+appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
+pdfiumandroid = { module = "com.github.v-mas:PdfiumAndroid", version.ref = "pdfiumandroid" }
+recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "gradle" }
+android-library = { id = "com.android.library", version.ref = "gradle" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+maven-publish = { id = "maven-publish" }
+signing = { id = "signing" }
+
+[bundles]

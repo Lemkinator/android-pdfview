@@ -65,10 +65,7 @@ internal class DragPinchManager(
     }
 
     private fun checkLinkTapped(x: Float, y: Float): Boolean {
-        val pdfFile = pdfView.pdfFile
-        if (pdfFile == null) {
-            return false
-        }
+        val pdfFile = pdfView.pdfFile ?: return false
         val mappedX = -pdfView.currentXOffset + x
         val mappedY = -pdfView.currentYOffset + y
         val page = pdfFile.getPageAtOffset(if (pdfView.swipeVertical) mappedY else mappedX, pdfView.zoom)
@@ -103,7 +100,7 @@ internal class DragPinchManager(
         if (!checkDoPageFling(velocityX, velocityY)) {
             return
         }
-        var direction: Int = if (pdfView.swipeVertical) {
+        val direction: Int = if (pdfView.swipeVertical) {
             if (velocityY > 0) -1 else 1
         } else {
             if (velocityX > 0) -1 else 1

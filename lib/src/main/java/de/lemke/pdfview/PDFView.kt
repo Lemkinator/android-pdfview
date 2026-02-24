@@ -164,7 +164,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
 
     /**
      * Thumbnail ratio (subpart of the PDF)
-     * Between 0 and 1 where 1 is the best quality possible but it'll take more memory to render the PDF
+     * Between 0 and 1 where 1 is the best quality possible, but it'll take more memory to render the PDF
      * Throw an exception if the value is 0
      */
     var thumbnailRatio = THUMBNAIL_RATIO
@@ -174,7 +174,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         }
 
     /**
-     * Horizontal border in pixels. This value represent how far you can scroll after an horizontal border of the PDF.
+     * Horizontal border in pixels. This value represent how far you can scroll after a horizontal border of the PDF.
      */
     private var horizontalBorder = 0
         set(value) {
@@ -182,7 +182,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         }
 
     /**
-     * Vertical border in pixels. This value represent how far you can scroll after an vertical border of the PDF.
+     * Vertical border in pixels. This value represent how far you can scroll after a vertical border of the PDF.
      */
     private var verticalBorder = 0
         set(value) {
@@ -283,7 +283,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     /**
      * Pages numbers used when calling onDrawAllListener
      */
-    private val onDrawPagesNums: MutableList<Int> = ArrayList<Int>(10)
+    private val onDrawPagesNums: MutableList<Int> = ArrayList(10)
 
     /**
      * Holds info whether view has been added to layout and has width and height
@@ -488,7 +488,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
 
     override fun onDraw(canvas: Canvas) {
         if (isInEditMode) return
-        // As I said in this class javadoc, we can think of this canvas as a huge
+        // As I said in this class Javadoc, we can think of this canvas as a huge
         // strip on which we draw all the images. We actually only draw the rendered
         // parts, of course, but we render them in the place they belong in this huge
         // strip.
@@ -502,8 +502,8 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         // |_____________|								   |
         // |_______________________________________________|
         //
-        // If the rendered part is on the bottom right corner of the strip
-        // we can draw it but we won't see it because the canvas is not big enough.
+        // If the rendered part is in the bottom right corner of the strip
+        // we can draw it, but we won't see it because the canvas is not big enough.
 
         // But if we call translate(-X, -Y) on the canvas just before drawing the object :
         //  _______________________________________________
@@ -569,7 +569,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
      * Draw a given PagePart on the canvas
      */
     private fun drawPart(canvas: Canvas, part: PagePart) {
-        // Can seem strange, but avoid lot of calls
+        // Can seem strange, but avoid a lot of calls
         val pageRelativeBounds = part.pageRelativeBounds
         val renderedBitmap = part.renderedBitmap
         if (renderedBitmap!!.isRecycled) return
@@ -930,7 +930,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     /**
      * Checks if whole document can be displayed on screen, doesn't include zoom
      *
-     * @return true if whole document can displayed at once, false otherwise
+     * @return true if whole document can be displayed at once, false otherwise
      */
     fun documentFitsView(): Boolean = pdfFile!!.getDocLen(1f) < if (swipeVertical) height else width
 
@@ -987,7 +987,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
      */
     val tableOfContents: MutableList<PdfDocument.Bookmark>
         get() = if (pdfFile == null) {
-            mutableListOf<PdfDocument.Bookmark>()
+            mutableListOf()
         } else pdfFile!!.getBookmarks()
 
     /**
@@ -995,38 +995,38 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
      */
     fun getLinks(page: Int): MutableList<PdfDocument.Link> {
         if (pdfFile == null) {
-            return mutableListOf<PdfDocument.Link>()
+            return mutableListOf()
         }
         return pdfFile!!.getPageLinks(page)
     }
 
     /**
-     * Use an asset file as the pdf source
+     * Use an asset file as the PDF source
      */
     fun fromAsset(assetName: String): Configurator = Configurator(AssetSource(assetName))
 
     /**
-     * Use a file as the pdf source
+     * Use a file as the PDF source
      */
     fun fromFile(file: File?): Configurator = Configurator(FileSource(file))
 
     /**
-     * Use URI as the pdf source, for use with content providers
+     * Use URI as the PDF source, for use with content providers
      */
     fun fromUri(uri: Uri): Configurator = Configurator(UriSource(uri))
 
     /**
-     * Use bytearray as the pdf source, documents is not saved
+     * Use bytearray as the PDF source, documents is not saved
      */
     fun fromBytes(bytes: ByteArray?): Configurator = Configurator(ByteArraySource(bytes))
 
     /**
-     * Use stream as the pdf source. Stream will be written to bytearray, because native code does not support Java Streams
+     * Use stream as the PDF source. Stream will be written to bytearray, because native code does not support Java Streams
      */
     fun fromStream(stream: InputStream): Configurator = Configurator(InputStreamSource(stream))
 
     /**
-     * Use custom source as pdf source
+     * Use custom source as PDF source
      */
     fun fromSource(docSource: DocumentSource): Configurator = Configurator(docSource)
 

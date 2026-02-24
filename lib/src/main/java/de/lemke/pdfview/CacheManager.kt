@@ -15,9 +15,9 @@ class CacheManager {
 
     init {
         val orderComparator = PagePartComparator()
-        activeCache = PriorityQueue<PagePart>(CACHE_SIZE, orderComparator)
-        passiveCache = PriorityQueue<PagePart>(CACHE_SIZE, orderComparator)
-        thumbnails = ArrayList<PagePart>()
+        activeCache = PriorityQueue(CACHE_SIZE, orderComparator)
+        passiveCache = PriorityQueue(CACHE_SIZE, orderComparator)
+        thumbnails = ArrayList()
     }
 
     fun cachePart(part: PagePart?) {
@@ -110,7 +110,7 @@ class CacheManager {
 
     fun getPageParts(): MutableList<PagePart?> {
         synchronized(passiveActiveLock) {
-            val parts: MutableList<PagePart?> = ArrayList<PagePart?>(passiveCache)
+            val parts: MutableList<PagePart?> = ArrayList(passiveCache)
             parts.addAll(activeCache)
             return parts
         }

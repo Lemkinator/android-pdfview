@@ -25,42 +25,52 @@ class PdfFile(
     private val displayOptions: DisplayOptions
 ) {
     var pagesCount = 0
+
     /**
      * Original page sizes
      */
-    private val originalPageSizes: MutableList<Size> = ArrayList<Size>()
+    private val originalPageSizes: MutableList<Size> = ArrayList()
+
     /**
      * Scaled page sizes
      */
-    private val pageSizes: MutableList<SizeF> = ArrayList<SizeF>()
+    private val pageSizes: MutableList<SizeF> = ArrayList()
+
     /**
      * Opened pages with indicator whether opening was successful
      */
     private val openedPages = SparseBooleanArray()
+
     /**
      * Page with maximum width
      */
     private var originalMaxWidthPageSize = Size(0, 0)
+
     /**
      * Page with maximum height
      */
     private var originalMaxHeightPageSize = Size(0, 0)
+
     /**
      * Scaled page with maximum height
      */
     private var maxHeightPageSize: SizeF = SizeF(0f, 0f)
+
     /**
      * Scaled page with maximum width
      */
     private var maxWidthPageSize: SizeF = SizeF(0f, 0f)
+
     /**
      * Calculated offsets for pages
      */
-    private val pageOffsets: MutableList<Float> = ArrayList<Float>()
+    private val pageOffsets: MutableList<Float> = ArrayList()
+
     /**
      * Calculated auto spacing for pages
      */
-    private val pageSpacing: MutableList<Float> = ArrayList<Float>()
+    private val pageSpacing: MutableList<Float> = ArrayList()
+
     /**
      * Calculated document length (width or height, depending on swipe mode)
      */
@@ -203,7 +213,7 @@ class PdfFile(
     }
 
     fun getPageSpacing(pageIndex: Int, zoom: Float): Float {
-        var spacing: Float = if (displayOptions.pdfSpacing.autoSpacing) {
+        val spacing: Float = if (displayOptions.pdfSpacing.autoSpacing) {
             pageSpacing[pageIndex]
         } else {
             displayOptions.pdfSpacing.pageSeparatorSpacing.toFloat()
@@ -285,7 +295,7 @@ class PdfFile(
 
     fun getBookmarks(): MutableList<PdfDocument.Bookmark> {
         if (pdfDocument == null) {
-            return ArrayList<PdfDocument.Bookmark>()
+            return ArrayList()
         }
         return pdfiumCore.getTableOfContents(pdfDocument)
     }

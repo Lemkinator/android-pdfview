@@ -15,7 +15,7 @@ internal class DecodingAsyncTask(
 ) : AsyncTask<Void?, Void?, Throwable?>() {
     private var cancelled: Boolean = false
 
-    private val pdfViewReference: WeakReference<PDFView?> = WeakReference<PDFView?>(pdfView)
+    private val pdfViewReference: WeakReference<PDFView?> = WeakReference(pdfView)
     private var pdfFile: PdfFile? = null
 
     override fun doInBackground(vararg params: Void?): Throwable? {

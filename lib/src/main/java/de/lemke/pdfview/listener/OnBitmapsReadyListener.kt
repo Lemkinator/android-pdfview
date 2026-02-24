@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 
 /**
  * Implement this interface to receive events from PDFView
- * when bitmaps has been generated. Used to print password protected PDF.
+ * when bitmaps has been generated. Used to print password-protected PDF.
  */
 fun interface OnBitmapsReadyListener {
     /**

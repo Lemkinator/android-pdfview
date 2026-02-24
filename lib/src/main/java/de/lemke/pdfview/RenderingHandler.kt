@@ -49,6 +49,7 @@ class RenderingHandler(
         sendMessage(msg)
     }
 
+    @Suppress("unused")
     fun stop() {
         running = false
     }

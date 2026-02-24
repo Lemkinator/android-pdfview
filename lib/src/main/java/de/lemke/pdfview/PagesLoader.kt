@@ -20,6 +20,7 @@ internal class PagesLoader(private val pdfView: PDFView) {
          * Bigger : user will have to wait longer to have the first visual results.
          */
         const val PART_SIZE = 256f
+
         /**
          * Part of document above and below screen that should be preloaded, in dp.
          */
@@ -116,7 +117,7 @@ internal class PagesLoader(private val pdfView: PDFView) {
         val lastPage = pdfFile.getPageAtOffset(offsetLast, pdfView.zoom)
         val pageCount = lastPage - firstPage + 1
 
-        val renderRanges: MutableList<RenderRange> = LinkedList<RenderRange>()
+        val renderRanges: MutableList<RenderRange> = LinkedList()
 
         for (page in firstPage..lastPage) {
             val range = RenderRange()
