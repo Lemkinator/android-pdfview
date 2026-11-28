@@ -93,10 +93,7 @@ internal class DragPinchManager(
         return false
     }
 
-    private fun startPageFling(
-        downEvent: MotionEvent, ev: MotionEvent, velocityX: Float,
-        velocityY: Float,
-    ) {
+    private fun startPageFling(velocityX: Float, velocityY: Float) {
         if (!checkDoPageFling(velocityX, velocityY)) {
             return
         }
@@ -105,12 +102,7 @@ internal class DragPinchManager(
         } else {
             if (velocityX > 0) -1 else 1
         }
-        // Get the focused page during the down event to ensure only a single page is changed
-        val delta = if (pdfView.swipeVertical) ev.y - downEvent.y else ev.x - downEvent.x
-        val offsetX = pdfView.currentXOffset - delta * pdfView.zoom
-        val offsetY = pdfView.currentYOffset - delta * pdfView.zoom
-        val startingPage = pdfView.findFocusPage(offsetX, offsetY)
-        val targetPage: Int = max(0, min((pdfView.getPageCount() - 1), (startingPage + direction)))
+        val targetPage = pdfView.findPageFlingTarget(direction)
 
         val edge = pdfView.findSnapEdge(targetPage)
         val offset = pdfView.snapOffsetForPage(targetPage, edge)
@@ -181,7 +173,7 @@ internal class DragPinchManager(
             if (pdfView.pageFillsScreen()) {
                 onBoundedFling(velocityX, velocityY)
             } else {
-                startPageFling(e1, e2, velocityX, velocityY)
+                startPageFling(velocityX, velocityY)
             }
             return true
         }
