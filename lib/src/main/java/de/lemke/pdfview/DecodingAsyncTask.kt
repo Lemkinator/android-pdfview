@@ -33,6 +33,7 @@ internal class DecodingAsyncTask(
     private var pdfFile: PdfFile? = null
 
     override fun doInBackground(vararg params: Void?): Throwable? {
+        if (pdfViewReference.get() == null) return NullPointerException("pdfView == null")
         try {
             val pdfDocument = docSource.createDocument(context, pdfiumCore, password)
             pdfFile = PdfFile(
@@ -49,18 +50,15 @@ internal class DecodingAsyncTask(
 
     override fun onPostExecute(t: Throwable?) {
         val pdfView = pdfViewReference.get()
-        if (pdfView != null) {
-            if (t != null) {
-                pdfView.loadError(t)
-                return
-            }
-            if (!cancelled) {
-                pdfFile?.let { pdfView.loadComplete(it) }
-            }
+        when {
+            pdfView == null || cancelled -> pdfFile?.dispose()
+            t != null -> pdfView.loadError(t)
+            else -> pdfFile?.let { pdfView.loadComplete(it) }
         }
     }
 
     override fun onCancelled() {
         cancelled = true
+        pdfFile?.dispose()
     }
 }
