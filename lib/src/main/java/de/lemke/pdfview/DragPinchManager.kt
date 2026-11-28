@@ -33,6 +33,7 @@ internal class DragPinchManager(
     private var scrolling = false
     private var scaling = false
     private var scrollInterrupted = false
+    private var interruptedPageFlingTarget: Float? = null
     var enabled = false
     var hasTouchPriority = false
     private var startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
@@ -131,6 +132,7 @@ internal class DragPinchManager(
 
     override fun onDown(e: MotionEvent): Boolean {
         // GestureDetector calls onDoubleTap before onDown on the same down event, so a zoom animation keeps running.
+        interruptedPageFlingTarget = animationManager.pageFlingTarget
         scrollInterrupted = animationManager.stopScroll()
         return true
     }
@@ -158,11 +160,14 @@ internal class DragPinchManager(
             startingTouchXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
             startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
         }
-        if (scrolling || scrollInterrupted) {
-            onScrollEnd()
+        val resumedPageFlingTarget = interruptedPageFlingTarget.takeUnless { scrolling }
+        when {
+            resumedPageFlingTarget != null -> animationManager.startPageFlingAnimation(resumedPageFlingTarget)
+            scrolling || scrollInterrupted -> onScrollEnd()
         }
         scrolling = false
         scrollInterrupted = false
+        interruptedPageFlingTarget = null
     }
 
     private fun onScrollEnd() {

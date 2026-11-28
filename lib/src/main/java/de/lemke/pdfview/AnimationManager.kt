@@ -22,7 +22,9 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
     private var flinging = false
 
-    private var pageFlinging = false
+    /** The offset a running page fling moves to, or null. */
+    var pageFlingTarget: Float? = null
+        private set
 
     private var zooming = false
 
@@ -78,7 +80,7 @@ internal class AnimationManager(private val pdfView: PDFView) {
     fun startPageFlingAnimation(targetOffset: Float) {
         if (pdfView.swipeVertical) startYAnimation(pdfView.currentYOffset, targetOffset)
         else startXAnimation(pdfView.currentXOffset, targetOffset)
-        pageFlinging = true
+        pageFlingTarget = targetOffset
     }
 
     fun computeFling() {
@@ -125,7 +127,7 @@ internal class AnimationManager(private val pdfView: PDFView) {
         scroller.forceFinished(true)
     }
 
-    fun isFlinging(): Boolean = flinging || pageFlinging
+    fun isFlinging(): Boolean = flinging || pageFlingTarget != null
 
     private fun hideHandle() {
         pdfView.scrollHandle?.hideDelayed()
@@ -140,13 +142,13 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
         override fun onAnimationCancel(animation: Animator) {
             pdfView.loadPages()
-            pageFlinging = false
+            pageFlingTarget = null
             hideHandle()
         }
 
         override fun onAnimationEnd(animation: Animator) {
             pdfView.loadPages()
-            pageFlinging = false
+            pageFlingTarget = null
             hideHandle()
         }
     }
@@ -160,13 +162,13 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
         override fun onAnimationCancel(animation: Animator) {
             pdfView.loadPages()
-            pageFlinging = false
+            pageFlingTarget = null
             hideHandle()
         }
 
         override fun onAnimationEnd(animation: Animator) {
             pdfView.loadPages()
-            pageFlinging = false
+            pageFlingTarget = null
             hideHandle()
         }
     }
