@@ -659,6 +659,9 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     fun loadComplete(pdfFile: PdfFile) {
         state = State.LOADED
         this.pdfFile = pdfFile
+        if (pdfFile.viewSize.width != width || pdfFile.viewSize.height != height) {
+            pdfFile.recalculatePageSizes(Size(width, height))
+        }
         if (renderingHandlerThread == null) return
         if (!renderingHandlerThread!!.isAlive) {
             renderingHandlerThread!!.start()

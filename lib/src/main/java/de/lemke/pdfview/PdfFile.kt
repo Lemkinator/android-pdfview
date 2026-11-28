@@ -26,6 +26,10 @@ class PdfFile(
 ) {
     var pagesCount = 0
 
+    /** The view size the page sizes were calculated for. */
+    internal var viewSize: Size = displayOptions.viewSize
+        private set
+
     /**
      * Original page sizes
      */
@@ -101,6 +105,7 @@ class PdfFile(
      * @param viewSize new size of changed view
      */
     fun recalculatePageSizes(viewSize: Size) {
+        this.viewSize = viewSize
         pageSizes.clear()
         val calculator = PageSizeCalculator(
             displayOptions.pageFitPolicy,
