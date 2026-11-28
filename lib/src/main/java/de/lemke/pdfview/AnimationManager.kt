@@ -24,6 +24,8 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
     private var pageFlinging = false
 
+    private var zooming = false
+
     fun startXAnimation(xFrom: Float, xTo: Float) {
         stopAll()
         animation = ValueAnimator.ofFloat(xFrom, xTo)
@@ -54,6 +56,7 @@ internal class AnimationManager(private val pdfView: PDFView) {
         animation!!.addUpdateListener(zoomAnim)
         animation!!.addListener(zoomAnim)
         animation!!.setDuration(400)
+        zooming = true
         animation!!.start()
     }
 
@@ -109,8 +112,8 @@ internal class AnimationManager(private val pdfView: PDFView) {
      */
     fun stopScroll(): Boolean {
         stopFling()
+        if (zooming) return false
         val running = animation?.takeIf { it.isRunning } ?: return false
-        if (running.listeners.orEmpty().any { it is ZoomAnimation }) return false
         running.cancel()
         animation = null
         return true
@@ -175,11 +178,13 @@ internal class AnimationManager(private val pdfView: PDFView) {
         }
 
         override fun onAnimationCancel(animation: Animator) {
+            zooming = false
             pdfView.loadPages()
             hideHandle()
         }
 
         override fun onAnimationEnd(animation: Animator) {
+            zooming = false
             pdfView.loadPages()
             pdfView.performPageSnap()
             hideHandle()
