@@ -152,6 +152,19 @@ internal class DragPinchManager(
         return true
     }
 
+    private fun onTouchEnd() {
+        if (scrolling) {
+            startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
+            startingTouchXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
+            startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
+        }
+        if (scrolling || scrollInterrupted) {
+            onScrollEnd()
+        }
+        scrolling = false
+        scrollInterrupted = false
+    }
+
     private fun onScrollEnd() {
         pdfView.loadPages()
         hideHandle()
@@ -271,17 +284,8 @@ internal class DragPinchManager(
             startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
         }
 
-        if (event.action == MotionEvent.ACTION_UP) {
-            if (!scrolling && scrollInterrupted) pdfView.performPageSnap()
-            scrollInterrupted = false
-        }
-
-        if (event.action == MotionEvent.ACTION_UP && scrolling) {
-            startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
-            startingTouchXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
-            startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
-            scrolling = false
-            onScrollEnd()
+        if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
+            onTouchEnd()
         }
 
         if (hasTouchPriority) {
