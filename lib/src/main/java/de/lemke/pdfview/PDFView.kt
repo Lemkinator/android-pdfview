@@ -441,7 +441,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         hasSize = true
         waitingDocumentConfigurator?.load()
-        if (isInEditMode || state != State.SHOWN) return
+        if (isInEditMode || (state != State.LOADED && state != State.SHOWN)) return
 
         val centerPointInStripXOffset = -currentXOffset + oldw * 0.5f
         val centerPointInStripYOffset = -currentYOffset + oldh * 0.5f
