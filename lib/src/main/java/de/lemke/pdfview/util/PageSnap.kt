@@ -26,8 +26,11 @@ internal object PageSnap {
     }
 
     /**
-     * The page whose snap position comes next after [position] in [direction] (1 forward, -1 backward),
-     * or the first or last page if none does.
+     * The page whose snap position comes next after [position] in [direction] (1 forward, -1 backward).
+     *
+     * If no snap position lies beyond [position], the result is the last page (forward) or the first page
+     * (backward), although its snap position lies behind [position]: a fling past the document end or start
+     * moves back to the nearest page there.
      */
     fun flingTarget(pages: List<PageSpan>, viewLength: Float, position: Float, direction: Int, pageSnap: Boolean): Int {
         val snapPositions = pages.map { page ->
