@@ -14,8 +14,6 @@ internal class DecodingAsyncTask(
     private val password: String?,
     private val userPages: IntArray?,
 ) : AsyncTask<Void?, Void?, Throwable?>() {
-    private var cancelled: Boolean = false
-
     private val pdfViewReference: WeakReference<PDFView> = WeakReference(pdfView)
     private val context: Context = pdfView.context
     private val displayOptions = DisplayOptions(
@@ -51,14 +49,13 @@ internal class DecodingAsyncTask(
     override fun onPostExecute(t: Throwable?) {
         val pdfView = pdfViewReference.get()
         when {
-            pdfView == null || cancelled -> pdfFile?.dispose()
+            pdfView == null -> pdfFile?.dispose()
             t != null -> pdfView.loadError(t)
             else -> pdfFile?.let { pdfView.loadComplete(it) }
         }
     }
 
     override fun onCancelled() {
-        cancelled = true
         pdfFile?.dispose()
     }
 }
