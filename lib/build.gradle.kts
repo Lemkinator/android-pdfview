@@ -23,4 +23,5 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.viewpager2)
     implementation(libs.pdfiumandroid)
+    testImplementation(libs.junit)
 }
