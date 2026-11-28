@@ -2,6 +2,7 @@ package de.lemke.pdfview
 
 import android.content.Context
 import android.os.AsyncTask
+import com.shockwave.pdfium.PdfDocument
 import com.shockwave.pdfium.PdfiumCore
 import com.shockwave.pdfium.util.Size
 import de.lemke.pdfview.source.DocumentSource
@@ -32,8 +33,9 @@ internal class DecodingAsyncTask(
 
     override fun doInBackground(vararg params: Void?): Throwable? {
         if (pdfViewReference.get() == null) return NullPointerException("pdfView == null")
+        var pdfDocument: PdfDocument? = null
         try {
-            val pdfDocument = docSource.createDocument(context, pdfiumCore, password)
+            pdfDocument = docSource.createDocument(context, pdfiumCore, password)
             pdfFile = PdfFile(
                 pdfiumCore,
                 pdfDocument,
@@ -42,6 +44,7 @@ internal class DecodingAsyncTask(
             )
             return null
         } catch (t: Throwable) {
+            if (pdfFile == null) pdfDocument?.let(pdfiumCore::closeDocument)
             return t
         }
     }
