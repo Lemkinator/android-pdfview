@@ -17,7 +17,7 @@ internal class DecodingAsyncTask(
     private var cancelled: Boolean = false
 
     private val pdfViewReference: WeakReference<PDFView> = WeakReference(pdfView)
-    private val context: Context = pdfView.context.applicationContext
+    private val context: Context = pdfView.context
     private val displayOptions = DisplayOptions(
         pdfView.swipeVertical,
         PDFSpacing(
