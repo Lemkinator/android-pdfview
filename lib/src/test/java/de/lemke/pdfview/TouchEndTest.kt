@@ -44,9 +44,15 @@ class TouchEndTest {
     }
 
     @Test
-    fun `a pinch settles instead of resuming a target from the old zoom`() {
+    fun `a pinch settles at the new zoom instead of resuming a target from the old zoom`() {
         assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, pinched = true, stopped = pageFling))
         assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, pinched = true, stopped = StoppedScroll.Fling))
-        assertEquals(TouchEnd.None, TouchEnd.of(dragged = false, pinched = true, stopped = StoppedScroll.None))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, pinched = true, stopped = StoppedScroll.None))
+    }
+
+    @Test
+    fun `a pinch with a drag settles`() {
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, pinched = true, stopped = StoppedScroll.None))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, pinched = true, stopped = pageFling))
     }
 }

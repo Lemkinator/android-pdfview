@@ -31,11 +31,11 @@ internal sealed interface TouchEnd {
 
         /** [pinched] is true if the touch changed the zoom, which makes a stopped animation's target stale. */
         fun of(dragged: Boolean, pinched: Boolean, stopped: StoppedScroll): TouchEnd = when {
-            dragged -> Settle
+            dragged || pinched -> Settle
             else -> when (stopped) {
                 StoppedScroll.None -> None
                 StoppedScroll.Fling -> Settle
-                is StoppedScroll.Animation -> if (pinched) Settle else Resume(stopped)
+                is StoppedScroll.Animation -> Resume(stopped)
             }
         }
     }
