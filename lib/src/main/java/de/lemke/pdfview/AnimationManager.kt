@@ -22,11 +22,9 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
     private var flinging = false
 
-    /** The offset a running page fling moves to, or null. */
-    var pageFlingTarget: Float? = null
-        private set
+    private var scrollAnimation: StoppedScroll.Animation? = null
 
-    private var zooming = false
+    private var interrupted: StoppedScroll = StoppedScroll.None
 
     fun startXAnimation(xFrom: Float, xTo: Float) {
         stopAll()
@@ -36,6 +34,7 @@ internal class AnimationManager(private val pdfView: PDFView) {
         animation!!.addUpdateListener(xAnimation)
         animation!!.addListener(xAnimation)
         animation!!.setDuration(400)
+        scrollAnimation = StoppedScroll.Animation(horizontal = true, targetOffset = xTo)
         animation!!.start()
     }
 
@@ -47,6 +46,7 @@ internal class AnimationManager(private val pdfView: PDFView) {
         animation!!.addUpdateListener(yAnimation)
         animation!!.addListener(yAnimation)
         animation!!.setDuration(400)
+        scrollAnimation = StoppedScroll.Animation(horizontal = false, targetOffset = yTo)
         animation!!.start()
     }
 
@@ -58,7 +58,6 @@ internal class AnimationManager(private val pdfView: PDFView) {
         animation!!.addUpdateListener(zoomAnim)
         animation!!.addListener(zoomAnim)
         animation!!.setDuration(400)
-        zooming = true
         animation!!.start()
     }
 
@@ -80,7 +79,11 @@ internal class AnimationManager(private val pdfView: PDFView) {
     fun startPageFlingAnimation(targetOffset: Float) {
         if (pdfView.swipeVertical) startYAnimation(pdfView.currentYOffset, targetOffset)
         else startXAnimation(pdfView.currentXOffset, targetOffset)
-        pageFlingTarget = targetOffset
+    }
+
+    fun restart(stopped: StoppedScroll.Animation) {
+        if (stopped.horizontal) startXAnimation(pdfView.currentXOffset, stopped.targetOffset)
+        else startYAnimation(pdfView.currentYOffset, stopped.targetOffset)
     }
 
     fun computeFling() {
@@ -105,29 +108,32 @@ internal class AnimationManager(private val pdfView: PDFView) {
         animation?.cancel()
         animation = null
         stopFling()
+        interrupted = StoppedScroll.None
     }
 
     /**
      * Stops a fling and a running page fling, snap or jump animation, but no zoom animation.
-     *
-     * @return true if a fling or an animation was stopped
+     * [takeInterrupted] returns what it stopped until the next [stopAll].
      */
-    fun stopScroll(): Boolean {
+    fun stopScroll() {
         val wasFlinging = flinging
         stopFling()
-        if (zooming) return wasFlinging
-        val running = animation?.takeIf { it.isRunning } ?: return wasFlinging
-        running.cancel()
-        animation = null
-        return true
+        val stoppedAnimation = scrollAnimation
+        if (stoppedAnimation != null) {
+            animation?.cancel()
+            animation = null
+        }
+        interrupted = stoppedAnimation ?: if (wasFlinging) StoppedScroll.Fling else StoppedScroll.None
     }
+
+    fun takeInterrupted(): StoppedScroll = interrupted.also { interrupted = StoppedScroll.None }
 
     fun stopFling() {
         flinging = false
         scroller.forceFinished(true)
     }
 
-    fun isFlinging(): Boolean = flinging || pageFlingTarget != null
+    fun isMoving(): Boolean = flinging || scrollAnimation != null
 
     private fun hideHandle() {
         pdfView.scrollHandle?.hideDelayed()
@@ -142,13 +148,13 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
         override fun onAnimationCancel(animation: Animator) {
             pdfView.loadPages()
-            pageFlingTarget = null
+            scrollAnimation = null
             hideHandle()
         }
 
         override fun onAnimationEnd(animation: Animator) {
             pdfView.loadPages()
-            pageFlingTarget = null
+            scrollAnimation = null
             hideHandle()
         }
     }
@@ -162,13 +168,13 @@ internal class AnimationManager(private val pdfView: PDFView) {
 
         override fun onAnimationCancel(animation: Animator) {
             pdfView.loadPages()
-            pageFlingTarget = null
+            scrollAnimation = null
             hideHandle()
         }
 
         override fun onAnimationEnd(animation: Animator) {
             pdfView.loadPages()
-            pageFlingTarget = null
+            scrollAnimation = null
             hideHandle()
         }
     }
@@ -181,13 +187,11 @@ internal class AnimationManager(private val pdfView: PDFView) {
         }
 
         override fun onAnimationCancel(animation: Animator) {
-            zooming = false
             pdfView.loadPages()
             hideHandle()
         }
 
         override fun onAnimationEnd(animation: Animator) {
-            zooming = false
             pdfView.loadPages()
             pdfView.performPageSnap()
             hideHandle()

@@ -32,8 +32,6 @@ internal class DragPinchManager(
 
     private var scrolling = false
     private var scaling = false
-    private var scrollInterrupted = false
-    private var interruptedPageFlingTarget: Float? = null
     var enabled = false
     var hasTouchPriority = false
     private var startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
@@ -132,8 +130,7 @@ internal class DragPinchManager(
 
     override fun onDown(e: MotionEvent): Boolean {
         // GestureDetector calls onDoubleTap before onDown on the same down event, so a zoom animation keeps running.
-        interruptedPageFlingTarget = animationManager.pageFlingTarget
-        scrollInterrupted = animationManager.stopScroll()
+        animationManager.stopScroll()
         return true
     }
 
@@ -160,20 +157,18 @@ internal class DragPinchManager(
             startingTouchXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
             startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
         }
-        val resumedPageFlingTarget = interruptedPageFlingTarget.takeUnless { scrolling }
-        when {
-            resumedPageFlingTarget != null -> animationManager.startPageFlingAnimation(resumedPageFlingTarget)
-            scrolling || scrollInterrupted -> onScrollEnd()
+        when (val end = TouchEnd.of(dragged = scrolling, stopped = animationManager.takeInterrupted())) {
+            TouchEnd.None -> Unit
+            TouchEnd.Settle -> onScrollEnd()
+            is TouchEnd.Resume -> animationManager.restart(end.animation)
         }
         scrolling = false
-        scrollInterrupted = false
-        interruptedPageFlingTarget = null
     }
 
     private fun onScrollEnd() {
         pdfView.loadPages()
         hideHandle()
-        if (!animationManager.isFlinging()) {
+        if (!animationManager.isMoving()) {
             pdfView.performPageSnap()
         }
     }
@@ -289,7 +284,7 @@ internal class DragPinchManager(
             startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
         }
 
-        if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
+        if (TouchEnd.endsTouch(event.action)) {
             onTouchEnd()
         }
 
