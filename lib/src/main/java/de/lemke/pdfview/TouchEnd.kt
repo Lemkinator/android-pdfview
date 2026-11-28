@@ -29,12 +29,13 @@ internal sealed interface TouchEnd {
     companion object {
         fun endsTouch(action: Int): Boolean = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
 
-        fun of(dragged: Boolean, stopped: StoppedScroll): TouchEnd = when {
+        /** [pinched] is true if the touch changed the zoom, which makes a stopped animation's target stale. */
+        fun of(dragged: Boolean, pinched: Boolean, stopped: StoppedScroll): TouchEnd = when {
             dragged -> Settle
             else -> when (stopped) {
                 StoppedScroll.None -> None
                 StoppedScroll.Fling -> Settle
-                is StoppedScroll.Animation -> Resume(stopped)
+                is StoppedScroll.Animation -> if (pinched) Settle else Resume(stopped)
             }
         }
     }

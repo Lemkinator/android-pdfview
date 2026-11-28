@@ -20,26 +20,33 @@ class TouchEndTest {
 
     @Test
     fun `a tap on a still view does nothing`() {
-        assertEquals(TouchEnd.None, TouchEnd.of(dragged = false, stopped = StoppedScroll.None))
+        assertEquals(TouchEnd.None, TouchEnd.of(dragged = false, pinched = false, stopped = StoppedScroll.None))
     }
 
     @Test
     fun `a drag settles whatever it stopped`() {
-        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, stopped = StoppedScroll.None))
-        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, stopped = StoppedScroll.Fling))
-        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, stopped = pageFling))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, pinched = false, stopped = StoppedScroll.None))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, pinched = false, stopped = StoppedScroll.Fling))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = true, pinched = false, stopped = pageFling))
     }
 
     @Test
     fun `a tap that stopped a fling settles`() {
-        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, stopped = StoppedScroll.Fling))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, pinched = false, stopped = StoppedScroll.Fling))
     }
 
     @Test
     fun `a tap that stopped an animation resumes it to its target`() {
         val jump = StoppedScroll.Animation(horizontal = false, targetOffset = -3000f)
 
-        assertEquals(TouchEnd.Resume(pageFling), TouchEnd.of(dragged = false, stopped = pageFling))
-        assertEquals(TouchEnd.Resume(jump), TouchEnd.of(dragged = false, stopped = jump))
+        assertEquals(TouchEnd.Resume(pageFling), TouchEnd.of(dragged = false, pinched = false, stopped = pageFling))
+        assertEquals(TouchEnd.Resume(jump), TouchEnd.of(dragged = false, pinched = false, stopped = jump))
+    }
+
+    @Test
+    fun `a pinch settles instead of resuming a target from the old zoom`() {
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, pinched = true, stopped = pageFling))
+        assertEquals(TouchEnd.Settle, TouchEnd.of(dragged = false, pinched = true, stopped = StoppedScroll.Fling))
+        assertEquals(TouchEnd.None, TouchEnd.of(dragged = false, pinched = true, stopped = StoppedScroll.None))
     }
 }

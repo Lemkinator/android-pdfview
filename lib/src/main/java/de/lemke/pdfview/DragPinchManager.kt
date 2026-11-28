@@ -32,6 +32,7 @@ internal class DragPinchManager(
 
     private var scrolling = false
     private var scaling = false
+    private var pinched = false
     var enabled = false
     var hasTouchPriority = false
     private var startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
@@ -157,12 +158,13 @@ internal class DragPinchManager(
             startingTouchXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
             startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
         }
-        when (val end = TouchEnd.of(dragged = scrolling, stopped = animationManager.takeInterrupted())) {
+        when (val end = TouchEnd.of(scrolling, pinched, animationManager.takeInterrupted())) {
             TouchEnd.None -> Unit
             TouchEnd.Settle -> onScrollEnd()
             is TouchEnd.Resume -> animationManager.restart(end.animation)
         }
         scrolling = false
+        pinched = false
     }
 
     private fun onScrollEnd() {
@@ -264,6 +266,7 @@ internal class DragPinchManager(
 
     override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
         scaling = true
+        pinched = true
         return true
     }
 
