@@ -32,6 +32,7 @@ internal class DragPinchManager(
 
     private var scrolling = false
     private var scaling = false
+    private var scrollInterrupted = false
     var enabled = false
     var hasTouchPriority = false
     private var startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
@@ -129,7 +130,8 @@ internal class DragPinchManager(
     override fun onDoubleTapEvent(e: MotionEvent): Boolean = false
 
     override fun onDown(e: MotionEvent): Boolean {
-        animationManager.stopFling()
+        // GestureDetector calls onDoubleTap before onDown on the same down event, so a zoom animation keeps running.
+        scrollInterrupted = animationManager.stopScroll()
         return true
     }
 
@@ -267,6 +269,11 @@ internal class DragPinchManager(
             startingScrollingXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
             startingTouchXPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
             startingTouchYPosition = STARTING_TOUCH_POSITION_NOT_INITIALIZED
+        }
+
+        if (event.action == MotionEvent.ACTION_UP) {
+            if (!scrolling && scrollInterrupted) pdfView.performPageSnap()
+            scrollInterrupted = false
         }
 
         if (event.action == MotionEvent.ACTION_UP && scrolling) {

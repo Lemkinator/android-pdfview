@@ -102,6 +102,20 @@ internal class AnimationManager(private val pdfView: PDFView) {
         stopFling()
     }
 
+    /**
+     * Stops a fling and a running page fling, snap or jump animation, but no zoom animation.
+     *
+     * @return true if an animation was stopped
+     */
+    fun stopScroll(): Boolean {
+        stopFling()
+        val running = animation?.takeIf { it.isRunning } ?: return false
+        if (running.listeners.orEmpty().any { it is ZoomAnimation }) return false
+        running.cancel()
+        animation = null
+        return true
+    }
+
     fun stopFling() {
         flinging = false
         scroller.forceFinished(true)
