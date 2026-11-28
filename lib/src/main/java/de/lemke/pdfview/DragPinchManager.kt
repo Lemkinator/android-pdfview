@@ -132,6 +132,8 @@ internal class DragPinchManager(
     override fun onDown(e: MotionEvent): Boolean {
         // GestureDetector calls onDoubleTap before onDown on the same down event, so a zoom animation keeps running.
         animationManager.stopScroll()
+        scrolling = false
+        pinched = false
         return true
     }
 
