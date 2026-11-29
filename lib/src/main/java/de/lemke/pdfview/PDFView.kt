@@ -439,12 +439,14 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (w <= 0 || h <= 0) return
         hasSize = true
         waitingDocumentConfigurator?.load()
         if (isInEditMode || (state != State.LOADED && state != State.SHOWN)) return
 
-        val centerPointInStripXOffset = -currentXOffset + oldw * 0.5f
-        val centerPointInStripYOffset = -currentYOffset + oldh * 0.5f
+        val fittedSize = pdfFile!!.viewSize
+        val centerPointInStripXOffset = -currentXOffset + fittedSize.width * 0.5f
+        val centerPointInStripYOffset = -currentYOffset + fittedSize.height * 0.5f
 
         val (relativeCenterPointInStripXOffset, relativeCenterPointInStripYOffset) = if (swipeVertical) {
             centerPointInStripXOffset / pdfFile!!.maxPageWidth to centerPointInStripYOffset / pdfFile!!.getDocLen(zoom)
@@ -659,7 +661,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     fun loadComplete(pdfFile: PdfFile) {
         state = State.LOADED
         this.pdfFile = pdfFile
-        if (pdfFile.viewSize.width != width || pdfFile.viewSize.height != height) {
+        if (width > 0 && height > 0 && (pdfFile.viewSize.width != width || pdfFile.viewSize.height != height)) {
             pdfFile.recalculatePageSizes(Size(width, height))
         }
         if (renderingHandlerThread == null) return
