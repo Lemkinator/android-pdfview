@@ -1,7 +1,7 @@
 [versions]
 #lib version
 #noinspection UnusedVersionCatalogEntry
-pdfview = "1.0.1"
+pdfview = "1.0.2"
 
 activity-ktx = "1.12.4"
 androidannotations = "4.8.0"
