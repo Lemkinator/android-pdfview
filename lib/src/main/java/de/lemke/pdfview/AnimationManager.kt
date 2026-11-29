@@ -133,6 +133,8 @@ internal class AnimationManager(private val pdfView: PDFView) {
         scroller.forceFinished(true)
     }
 
+    fun isFlinging(): Boolean = flinging
+
     fun isMoving(): Boolean = flinging || scrollAnimation != null
 
     private fun hideHandle() {

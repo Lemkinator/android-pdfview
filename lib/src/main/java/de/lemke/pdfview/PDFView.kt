@@ -329,7 +329,11 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         pdfFile?.let {
             val validPage = it.determineValidPageNumberFrom(page)
             val offset = -it.getPageOffset(validPage, zoom) + pageSeparatorSpacing + startSpacing
-            if (!withAnimation) animationManager.stopAll()
+            if (!withAnimation) {
+                val stopsFling = animationManager.isFlinging()
+                animationManager.stopAll()
+                if (stopsFling) scrollHandle?.hideDelayed()
+            }
             if (swipeVertical) {
                 if (withAnimation) {
                     animationManager.startYAnimation(currentYOffset, offset)
