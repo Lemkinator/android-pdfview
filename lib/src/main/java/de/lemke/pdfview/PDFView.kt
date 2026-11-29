@@ -288,11 +288,6 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     private val onDrawPagesNums: MutableList<Int> = ArrayList(10)
 
     /**
-     * Holds info whether view has been added to layout and has width and height
-     */
-    private var hasSize = false
-
-    /**
      * Holds last used Configurator that should be loaded when view has size
      */
     private var waitingDocumentConfigurator: Configurator? = null
@@ -445,7 +440,6 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w <= 0 || h <= 0) return
-        hasSize = true
         waitingDocumentConfigurator?.load()
         if (isInEditMode || (state != State.LOADED && state != State.SHOWN)) return
 
@@ -1125,7 +1119,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         fun disableLongPress() = apply { this@PDFView.dragPinchManager.disableLongPress() }
 
         fun load() {
-            if (!hasSize) {
+            if (width <= 0 || height <= 0) {
                 waitingDocumentConfigurator = this
                 return
             }
