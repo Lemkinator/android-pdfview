@@ -48,6 +48,8 @@ import de.lemke.pdfview.source.FileSource
 import de.lemke.pdfview.source.InputStreamSource
 import de.lemke.pdfview.source.UriSource
 import de.lemke.pdfview.util.FitPolicy
+import de.lemke.pdfview.util.PageSnap
+import de.lemke.pdfview.util.PageSpan
 import de.lemke.pdfview.util.SnapEdge
 import de.lemke.pdfview.util.Util.getDP
 import java.io.File
@@ -286,11 +288,6 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     private val onDrawPagesNums: MutableList<Int> = ArrayList(10)
 
     /**
-     * Holds info whether view has been added to layout and has width and height
-     */
-    private var hasSize = false
-
-    /**
      * Holds last used Configurator that should be loaded when view has size
      */
     private var waitingDocumentConfigurator: Configurator? = null
@@ -327,6 +324,11 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         pdfFile?.let {
             val validPage = it.determineValidPageNumberFrom(page)
             val offset = -it.getPageOffset(validPage, zoom) + pageSeparatorSpacing + startSpacing
+            if (!withAnimation) {
+                val stopsFling = animationManager.isFlinging()
+                animationManager.stopAll()
+                if (stopsFling) scrollHandle?.hideDelayed()
+            }
             if (swipeVertical) {
                 if (withAnimation) {
                     animationManager.startYAnimation(currentYOffset, offset)
@@ -437,12 +439,13 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        hasSize = true
+        if (w <= 0 || h <= 0) return
         waitingDocumentConfigurator?.load()
-        if (isInEditMode || state != State.SHOWN) return
+        if (isInEditMode || (state != State.LOADED && state != State.SHOWN)) return
 
-        val centerPointInStripXOffset = -currentXOffset + oldw * 0.5f
-        val centerPointInStripYOffset = -currentYOffset + oldh * 0.5f
+        val fittedSize = pdfFile!!.viewSize
+        val centerPointInStripXOffset = -currentXOffset + fittedSize.width * 0.5f
+        val centerPointInStripYOffset = -currentYOffset + fittedSize.height * 0.5f
 
         val (relativeCenterPointInStripXOffset, relativeCenterPointInStripYOffset) = if (swipeVertical) {
             centerPointInStripXOffset / pdfFile!!.maxPageWidth to centerPointInStripYOffset / pdfFile!!.getDocLen(zoom)
@@ -657,6 +660,9 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
     fun loadComplete(pdfFile: PdfFile) {
         state = State.LOADED
         this.pdfFile = pdfFile
+        if (width > 0 && height > 0 && (pdfFile.viewSize.width != width || pdfFile.viewSize.height != height)) {
+            pdfFile.recalculatePageSizes(Size(width, height))
+        }
         if (renderingHandlerThread == null) return
         if (!renderingHandlerThread!!.isAlive) {
             renderingHandlerThread!!.start()
@@ -831,36 +837,27 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
      */
     fun findSnapEdge(page: Int): SnapEdge {
         if (!pageSnap || page < 0) return SnapEdge.NONE
-
-        val currentOffset = if (swipeVertical) currentYOffset else currentXOffset
-        val offset = -pdfFile!!.getPageOffset(page, zoom)
-        val length = if (swipeVertical) height else width
-        val pageLength = pdfFile!!.getPageLength(page, zoom)
-
-        return when {
-            length >= pageLength -> SnapEdge.CENTER
-            currentOffset >= offset -> SnapEdge.START
-            offset - pageLength > currentOffset - length -> SnapEdge.END
-            else -> SnapEdge.NONE
-        }
+        return PageSnap.edge(pageSpan(page), viewLength, scrollPosition)
     }
 
     /**
      * Get the offset to move to in order to snap to the page
      */
-    fun snapOffsetForPage(pageIndex: Int, edge: SnapEdge?): Float {
-        var offset = pdfFile!!.getPageOffset(pageIndex, zoom)
+    fun snapOffsetForPage(pageIndex: Int, edge: SnapEdge?): Float = PageSnap.snapPosition(pageSpan(pageIndex), viewLength, edge)
 
-        val length = (if (swipeVertical) height else width).toFloat()
-        val pageLength = pdfFile!!.getPageLength(pageIndex, zoom)
-
-        if (edge == SnapEdge.CENTER) {
-            offset = offset - length / 2f + pageLength / 2f
-        } else if (edge == SnapEdge.END) {
-            offset = offset - length + pageLength
-        }
-        return offset
+    /**
+     * The page a page fling in [direction] (1 forward, -1 backward) moves to, seen from the current offset
+     */
+    internal fun findPageFlingTarget(direction: Int): Int {
+        val pages = List(getPageCount()) { pageSpan(it) }
+        return PageSnap.flingTarget(pages, viewLength, scrollPosition, direction, pageSnap)
     }
+
+    private fun pageSpan(page: Int) = PageSpan(pdfFile!!.getPageOffset(page, zoom), pdfFile!!.getPageLength(page, zoom))
+
+    private val viewLength: Float get() = (if (swipeVertical) height else width).toFloat()
+
+    private val scrollPosition: Float get() = -(if (swipeVertical) currentYOffset else currentXOffset)
 
     fun findFocusPage(xOffset: Float, yOffset: Float): Int {
         val currOffset = if (swipeVertical) yOffset else xOffset
@@ -1122,7 +1119,7 @@ class PDFView(context: Context, set: AttributeSet?) : RelativeLayout(context, se
         fun disableLongPress() = apply { this@PDFView.dragPinchManager.disableLongPress() }
 
         fun load() {
-            if (!hasSize) {
+            if (width <= 0 || height <= 0) {
                 waitingDocumentConfigurator = this
                 return
             }
